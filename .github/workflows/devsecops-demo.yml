@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
   security-events: write
 
 jobs:
@@ -16,14 +15,11 @@ jobs:
     name: Static code analysis (CodeQL)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
           languages: python
-
       - name: Analyze code
         uses: github/codeql-action/analyze@v3
 
@@ -31,18 +27,14 @@ jobs:
     name: Secret scan (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
-
       - name: Install Gitleaks
-        shell: bash
         run: |
-          set -euo pipefail
           VERSION=8.24.3
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" -o gitleaks.tar.gz
           tar -xzf gitleaks.tar.gz gitleaks
           sudo install gitleaks /usr/local/bin/gitleaks
-
       - name: Scan working tree
         run: gitleaks dir --config=.gitleaks.toml --redact --exit-code 1 .
 
@@ -50,9 +42,7 @@ jobs:
     name: Dependency and filesystem scan (Trivy)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Scan repository filesystem
         uses: aquasecurity/trivy-action@0.28.0
         with:
@@ -66,12 +56,9 @@ jobs:
     name: Build and scan container image
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Build local demo image
         run: docker build -t devsecops-demo:${{ github.sha }} .
-
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@0.28.0
         with:
